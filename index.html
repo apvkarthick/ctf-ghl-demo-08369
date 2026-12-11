@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Call to Freedom × GHL Demo</title>
+<style>
+:root{
+  --navy:#16263d; --navy2:#22395a; --teal:#1f8a8a; --teal-l:#e3f3f2; --gold:#d9a441; --gold-l:#fbf2df;
+  --ink:#1d2430; --muted:#5d6878; --line:#dfe4ea; --bg:#f4f6f9; --card:#fff; --ghl:#2f6bff; --ghl-l:#e8efff;
+  --ok:#1f9d55; --ok-l:#e5f6ec; --warn:#b7791f; --red:#c0392b;
+  --r:12px; --sh:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+/* sidebar */
+.side{background:var(--navy);color:#cfd8e6;padding:18px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.brand{color:#fff;font-weight:700;font-size:15px;padding:4px 8px 14px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:8px}
+.brand small{display:block;font-weight:400;color:#93a3ba;font-size:12px;margin-top:2px}
+.nav button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 10px;border-radius:8px}
+.nav button:hover{background:rgba(255,255,255,.06)}
+.nav button.on{background:rgba(255,255,255,.12);color:#fff}
+.nav .n{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:11px;flex:none}
+.nav button.on .n{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+.nav .t{font-size:13px}.nav .t small{display:block;color:#8d9cb3;font-size:11px}
+.side-foot{margin-top:auto;font-size:11px;color:#8d9cb3;padding:10px 8px;border-top:1px solid rgba(255,255,255,.1)}
+.side-foot label{display:flex;gap:6px;align-items:center;cursor:pointer;color:#cfd8e6;margin-bottom:6px}
+/* main */
+main{padding:22px clamp(16px,3vw,36px) 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:24px}.top p{margin:4px 0 0;color:var(--muted);max-width:760px}
+.pager{display:flex;gap:8px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;color:var(--ink)}
+.btn:hover{border-color:#c4ccd7}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.pri:hover{filter:brightness(.95)}
+.btn.ghl{background:var(--ghl);border-color:var(--ghl);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:600}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--teal-l);color:var(--teal)}
+.pill.ghl{background:var(--ghl-l);color:var(--ghl)}.pill.gold{background:var(--gold-l);color:#8a6416}.pill.ok{background:var(--ok-l);color:var(--ok)}.pill.grey{background:#eef1f5;color:var(--muted)}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.notes{margin-top:18px;background:#fffbea;border:1px dashed #e6c96a;border-radius:var(--r);padding:12px 16px;font-size:13px}
+.notes b{color:#8a6416}.notes ul{margin:6px 0 0;padding-left:18px}
+body:not(.show-notes) .notes{display:none}
+section.view{display:none}section.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.muted{color:var(--muted)}
+/* overview */
+.sys{display:flex;flex-direction:column;gap:10px}
+.sysbox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;background:#fff}
+.sysbox i{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;flex:none}
+.sysbox small{display:block;color:var(--muted);font-size:12px}
+.x{color:var(--red);font-weight:600;font-size:12px}
+.stat{font-size:28px;font-weight:700;color:var(--navy)}
+/* website mock */
+.browser{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;box-shadow:var(--sh)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#eef1f5;border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:5px}.dots span{width:10px;height:10px;border-radius:50%;background:#cfd5dd}
+.url{flex:1;background:#fff;border-radius:6px;padding:4px 10px;font-size:12px;color:var(--muted)}
+.site{font-size:14px}
+.site-nav{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+.logo{font-weight:800;color:var(--navy);letter-spacing:.02em}.logo span{color:var(--teal)}
+.site-nav nav{display:flex;gap:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.hero{background:linear-gradient(120deg,var(--navy),var(--navy2) 60%,#2a5b6b);color:#fff;padding:52px 28px}
+.hero h2{font-size:30px;max-width:620px}.hero p{max-width:560px;color:#d6dfeb;margin:12px 0 20px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.band{padding:28px;border-bottom:1px solid var(--line)}
+.band h3{font-size:18px;margin-bottom:12px}
+.ev{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.ev .d{font-size:12px;color:var(--teal);font-weight:700}
+.post{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.post .ph{height:70px;background:linear-gradient(135deg,var(--teal-l),var(--gold-l))}
+.post div{padding:10px 12px}.post small{color:var(--muted)}
+.edit-on [data-edit]{outline:2px dashed var(--ghl);outline-offset:3px;border-radius:4px;cursor:text}
+.edit-on [data-edit]:hover{background:rgba(47,107,255,.06)}
+.editbar{display:none;align-items:center;gap:10px;background:var(--ghl);color:#fff;padding:8px 14px;font-size:13px;flex-wrap:wrap}
+.edit-on .editbar{display:flex}
+.footer{background:var(--navy);color:#9fb0c6;padding:18px 28px;font-size:12px}
+/* flows */
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.stepper button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;color:var(--muted)}
+.stepper button.done{background:var(--ok-l);border-color:#bfe6cf;color:var(--ok)}
+.stepper button.cur{background:var(--navy);border-color:var(--navy);color:#fff}
+.stage{min-height:420px}
+.phone{width:290px;max-width:100%;margin:0 auto;border:10px solid #1b1f27;border-radius:34px;background:#fff;overflow:hidden;min-height:470px;display:flex;flex-direction:column}
+.phone .sb{background:#1b1f27;color:#fff;font-size:10px;padding:2px 14px 6px;display:flex;justify-content:space-between}
+.sms-head{padding:10px;text-align:center;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.sms-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1;background:#fafbfc}
+.bubble{background:#e9ecf1;border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:13px;max-width:88%}
+.email{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;max-width:560px;margin:0 auto}
+.email .meta{padding:12px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);display:grid;gap:2px}
+.email .meta b{color:var(--ink)}
+.email .eh{background:var(--navy);color:#fff;padding:18px 22px}
+.email .eb{padding:20px 22px;font-size:14px}
+.email .eb .btn{display:inline-block;margin:6px 0}
+.email .ef{padding:12px 22px;font-size:11px;color:var(--muted);border-top:1px solid var(--line)}
+.landing{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;max-width:560px;margin:0 auto}
+.landing .lh{background:linear-gradient(120deg,var(--navy),#2a5b6b);color:#fff;padding:22px}
+.landing .lb{padding:20px 22px;display:grid;gap:12px}
+.field{display:grid;gap:4px}.field label{font-size:12px;font-weight:600;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted)}
+.ticket{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;gap:10px}
+.qty{display:flex;align-items:center;gap:6px}.qty button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.cardfield{border:1px dashed #b9c3d0;border-radius:8px;padding:10px;font-size:12px;color:var(--muted);background:#f8fafc}
+.success{text-align:center;padding:24px}
+.success .big{width:56px;height:56px;border-radius:50%;background:var(--ok-l);color:var(--ok);display:grid;place-items:center;margin:0 auto 10px;font-size:26px}
+/* ghl backend */
+.ghl-panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.ghl-top{background:#0f1c2e;color:#fff;padding:9px 14px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+.ghl-top b{color:#8fb0ff}
+.ghl-body{padding:14px;display:grid;gap:14px}
+.wf{display:flex;flex-direction:column;gap:0}
+.wf .node{border:1px solid var(--line);border-radius:9px;padding:8px 11px;font-size:12.5px;background:#fff;display:flex;gap:8px;align-items:center;transition:.25s}
+.wf .node i{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:#eef1f5;flex:none}
+.wf .node.trig i{background:var(--gold-l)}
+.wf .node.act{border-color:var(--ghl);box-shadow:0 0 0 3px rgba(47,107,255,.15)}
+.wf .node.past{opacity:.6}
+.wf .node.past::after{content:"✓";margin-left:auto;color:var(--ok);font-weight:700}
+.wf .link{width:2px;height:10px;background:var(--line);margin-left:21px}
+.contact{border:1px solid var(--line);border-radius:10px;padding:12px}
+.contact .hd{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ghl-l);color:var(--ghl);display:grid;place-items:center;font-weight:700}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}
+.tag{font-size:11px;background:#eef1f5;border-radius:5px;padding:2px 7px}
+.tag.new{background:var(--ghl-l);color:var(--ghl);animation:pop .4s}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:200px;overflow:auto}
+.tl li{font-size:12px;display:flex;gap:8px;padding:6px 8px;background:#f7f9fb;border-radius:7px}
+.tl li span{color:var(--muted);flex:none;width:68px}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f7f9fb}
+.tablewrap{overflow-x:auto}
+/* email/audience */
+.aud{display:grid;gap:8px}
+.aud button{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;text-align:left}
+.aud button.on{border-color:var(--teal);background:var(--teal-l)}
+.seq{display:grid;gap:8px}
+.seq div{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:start;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;font-size:13px}
+.seq b.day{font-size:12px;color:var(--teal)}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi div{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.kpi b{display:block;font-size:20px;color:var(--navy)}.kpi span{font-size:11px;color:var(--muted)}
+/* pipeline */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:10px;overflow-x:auto}
+.col{background:#f1f4f8;border-radius:10px;padding:8px;min-height:160px}
+.col h4{font-size:12px;color:var(--muted);margin:2px 4px 8px;display:flex;justify-content:space-between}
+.opp{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:6px;cursor:pointer}
+.opp:hover{border-color:var(--ghl)}
+.opp b{display:block;font-size:13px}
+.inbox{display:grid;grid-template-columns:220px 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:260px}
+.inbox .list{border-right:1px solid var(--line);background:#fafbfc}
+.inbox .list div{padding:10px 12px;border-bottom:1px solid var(--line);font-size:12px;cursor:pointer}
+.inbox .list div.on{background:#fff;border-left:3px solid var(--ghl)}
+.inbox .thread{padding:12px;display:flex;flex-direction:column;gap:8px;background:#fff}
+.msg{max-width:80%;padding:8px 11px;border-radius:12px;font-size:13px}
+.msg.in{background:#eef1f5;align-self:flex-start}.msg.out{background:var(--ghl);color:#fff;align-self:flex-end}
+.msg small{display:block;font-size:10px;opacity:.7;margin-top:2px}
+.ch{font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--ghl-l);color:var(--ghl);margin-left:4px}
+/* diagram */
+.diagram{width:100%;height:auto;display:block}
+.modal{position:fixed;inset:0;background:rgba(15,28,46,.45);display:grid;place-items:center;padding:16px;z-index:50}
+.modal .card{width:min(520px,100%);padding:20px;display:grid;gap:12px}
+textarea{border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-height:90px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;box-shadow:var(--sh)}
+.disclaimer{font-size:11px;color:var(--muted);margin-top:14px}
+@media (max-width:1100px){.split,.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.app{grid-template-columns:1fr}.side{position:static;height:auto}.nav{display:flex;overflow-x:auto;gap:4px}.nav button{white-space:nowrap}.nav .t small{display:none}.side-foot{display:none}.grid3{grid-template-columns:1fr}.inbox{grid-template-columns:1fr}.hero h2{font-size:24px}}
+</style>
+</head>
+<body class="show-notes">
+<div class="app">
+  <aside class="side">
+    <div class="brand">Call to Freedom × GoHighLevel<small>Solution demo · sample data only</small></div>
+    <div class="nav" id="nav"></div>
+    <div class="side-foot">
+      <label><input type="checkbox" id="notesToggle" checked> Presenter notes</label>
+      Keys: ← → to move between sections.<br>All names, numbers and messages are illustrative.
+    </div>
+  </aside>
+  <main>
+    <div style="background:var(--gold-l);border:1px solid #ecd9a6;border-radius:8px;padding:7px 12px;font-size:12px;margin-bottom:14px;color:#6b4e12"><b>Concept mockup for discussion.</b> Prepared by White Label IQ. Not the official Call to Freedom website. All data is sample data; no payments or messages are real.</div>
+    <div class="top">
+      <div><h1 id="title"></h1><p id="sub"></p></div>
+      <div class="pager"><button class="btn" id="prev">← Back</button><button class="btn pri" id="next">Next →</button></div>
+    </div>
+
+    <!-- 1 OVERVIEW -->
+    <section class="view" data-title="Two systems instead of four" data-sub="Today, four tools that don't talk to each other. With GHL, the website, email, events and texting live in one place, and Neon keeps the donor history.">
+      <div class="grid2">
+        <div class="card pad">
+          <div class="lbl">Today <span class="pill grey">4 systems · 0 connections</span></div>
+          <div class="sys">
+            <div class="sysbox"><i style="background:#3d6f9e">W</i><div><b>Website (WordPress)</b><small>Pages, blog, donate links</small></div><span class="x" style="margin-left:auto">isolated</span></div>
+            <div class="sysbox"><i style="background:#c49a12">M</i><div><b>Mailchimp</b><small>Newsletters, separate contact list</small></div><span class="x" style="margin-left:auto">isolated</span></div>
+            <div class="sysbox"><i style="background:#d2553f">R</i><div><b>RegFox</b><small>Event registration and tickets</small></div><span class="x" style="margin-left:auto">isolated</span></div>
+            <div class="sysbox"><i style="background:#5b4aa8">N</i><div><b>Neon CRM</b><small>Donors, gifts, history</small></div><span class="x" style="margin-left:auto">isolated</span></div>
+          </div>
+          <p class="muted" style="margin:14px 0 0">Staff copy contacts between tools by hand. A breakfast registrant might never get the newsletter, and the newsletter list doesn't know who gave last year.</p>
+        </div>
+        <div class="card pad">
+          <div class="lbl">Proposed <span class="pill ok">2 systems · connected</span></div>
+          <svg class="diagram" viewBox="0 0 460 300" role="img" aria-label="GHL in the centre connected to Neon">
+            <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f8a8a"/></marker></defs>
+            <rect x="20" y="40" width="250" height="220" rx="14" fill="#e8efff" stroke="#2f6bff"/>
+            <text x="145" y="66" text-anchor="middle" font-weight="700" font-size="15" fill="#16263d">GoHighLevel</text>
+            <g font-size="12" fill="#16263d">
+              <rect x="38" y="82" width="104" height="38" rx="8" fill="#fff" stroke="#c9d6f5"/><text x="90" y="105" text-anchor="middle">Website + Blog</text>
+              <rect x="150" y="82" width="104" height="38" rx="8" fill="#fff" stroke="#c9d6f5"/><text x="202" y="105" text-anchor="middle">Email + SMS</text>
+              <rect x="38" y="130" width="104" height="38" rx="8" fill="#fff" stroke="#c9d6f5"/><text x="90" y="153" text-anchor="middle">Events + Tickets</text>
+              <rect x="150" y="130" width="104" height="38" rx="8" fill="#fff" stroke="#c9d6f5"/><text x="202" y="153" text-anchor="middle">Forms + Webinars</text>
+              <rect x="38" y="178" width="216" height="38" rx="8" fill="#16263d"/><text x="146" y="201" text-anchor="middle" fill="#fff">One contact record · automations</text>
+            </g>
+            <text x="145" y="242" text-anchor="middle" font-size="11" fill="#5d6878">replaces WordPress, Mailchimp, RegFox</text>
+            <rect x="330" y="110" width="110" height="80" rx="14" fill="#efeafc" stroke="#5b4aa8"/>
+            <text x="385" y="146" text-anchor="middle" font-weight="700" font-size="15" fill="#16263d">Neon CRM</text>
+            <text x="385" y="166" text-anchor="middle" font-size="11" fill="#5d6878">donor history</text>
+            <line x1="274" y1="138" x2="326" y2="138" stroke="#1f8a8a" stroke-width="2.5" marker-end="url(#ar)"/>
+            <line x1="326" y1="162" x2="274" y2="162" stroke="#1f8a8a" stroke-width="2.5" marker-end="url(#ar)"/>
+            <text x="300" y="128" text-anchor="middle" font-size="10" fill="#1f8a8a">sync</text>
+          </svg>
+        </div>
+      </div>
+      <div class="grid3" style="margin-top:18px">
+        <div class="card pad"><div class="stat">1</div><b>contact record</b><p class="muted" style="margin:4px 0 0">Every form, ticket, email open and text reply lands on the same person.</p></div>
+        <div class="card pad"><div class="stat">0</div><b>manual list exports</b><p class="muted" style="margin:4px 0 0">Registrants join the right email and SMS stream automatically.</p></div>
+        <div class="card pad"><div class="stat">1</div><b>login for staff</b><p class="muted" style="margin:4px 0 0">Edit the site, send the newsletter and check event numbers in one place.</p></div>
+      </div>
+      <div class="notes"><b>Presenter notes</b><ul><li>Open with their pain: four logins, four contact lists, no link between them.</li><li>Neon stays. It's the system of record for donations. GHL becomes the engagement layer.</li><li>Then the agenda: website → free webinar → paid event → email → Neon → staff tools → pricing.</li></ul></div>
+    </section>
+
+    <!-- 2 WEBSITE -->
+    <section class="view" data-title="The website, built in GHL" data-sub="A sample homepage built in GHL's site builder. Switch on staff edit mode to see how the team changes text and publishes a blog post, with no developer needed.">
+      <div class="browser" id="siteWrap">
+        <div class="bar"><div class="dots"><span></span><span></span><span></span></div><div class="url">calltofreedom.org (sample rebuild)</div><button class="btn sm ghl" id="editToggle">✎ Staff edit mode</button></div>
+        <div class="editbar">✎ <b>Editing in GHL Site Builder</b>: click any outlined text to change it. <button class="btn sm" id="addPost">+ New blog post</button><button class="btn sm gold" id="publish">Publish changes</button></div>
+        <div class="site">
+          <div class="site-nav"><div class="logo">CALL TO <span>FREEDOM</span></div><nav><span>Services</span><span>About</span><span>Events &amp; Training</span><span>Get Involved</span><span>Blog</span></nav><button class="btn sm gold">Donate</button></div>
+          <div class="hero">
+            <h2 data-edit>Navigating a healing path for survivors of human trafficking</h2>
+            <p data-edit>Survivor-informed care, safe housing and long-term support for everyone affected by sex and labor trafficking and commercial sexual exploitation in South Dakota.</p>
+            <div class="cta"><button class="btn gold">Give today</button><button class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Volunteer</button><button class="btn" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Request a training</button></div>
+          </div>
+          <div class="band">
+            <h3 data-edit>Upcoming events &amp; training</h3>
+            <div class="grid3">
+              <div class="ev"><span class="d">ONLINE · FREE</span><b data-edit>Parents' webinar: Keeping kids safe online</b><span class="muted" data-edit>A 45-minute session on technology-facilitated abuse and how to talk with teens.</span><button class="btn sm pri" data-go="2">Register →</button></div>
+              <div class="ev"><span class="d">IN PERSON · TICKETED</span><b data-edit>CommUNITY Breakfast</b><span class="muted" data-edit>Our annual fundraiser. Individual seats and table hosts.</span><button class="btn sm pri" data-go="3">Get tickets →</button></div>
+              <div class="ev"><span class="d">ON REQUEST</span><b data-edit>Training for your organization</b><span class="muted" data-edit>For businesses, schools, medical teams, churches and first responders.</span><button class="btn sm">Request →</button></div>
+            </div>
+          </div>
+          <div class="band">
+            <h3>From the blog</h3>
+            <div class="grid3" id="posts">
+              <div class="post"><div class="ph"></div><div><b>Signs of trafficking every business should know</b><br><small>Awareness · 4 min read</small></div></div>
+              <div class="post"><div class="ph"></div><div><b>A parent's guide to talking with teens</b><br><small>Prevention · 6 min read</small></div></div>
+              <div class="post"><div class="ph"></div><div><b>What "continuum of care" means in practice</b><br><small>Our work · 5 min read</small></div></div>
+            </div>
+          </div>
+          <div class="band" style="background:var(--teal-l)">
+            <div style="display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin:0" data-edit>Join the Call</h3><span class="muted">Monthly updates, events and ways to help.</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input placeholder="Email address" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px"><button class="btn pri">Subscribe</button></div></div>
+          </div>
+          <div class="footer">Call to Freedom · 501(c)(3) · Sample page built for demonstration</div>
+        </div>
+      </div>
+      <div class="grid3" style="margin-top:18px">
+        <div class="card pad"><span class="pill ghl">Drag &amp; drop</span><p style="margin:8px 0 0">Sections, columns, forms, video and donation buttons. No code, and mobile layout is built in.</p></div>
+        <div class="card pad"><span class="pill ghl">Blog built in</span><p style="margin:8px 0 0">Write, schedule and categorise posts. SEO title, description and social image on each post.</p></div>
+        <div class="card pad"><span class="pill ghl">Forms → contacts</span><p style="margin:8px 0 0">Every signup on the site creates or updates a contact and can start an automation.</p></div>
+      </div>
+      <div class="notes"><b>Presenter notes</b><ul><li>Click "Staff edit mode", change the headline live, then add a blog post. This answers "how easy is it for our team".</li><li>Then show the real GHL site builder and blog editor in the WLIQ account.</li><li>The event buttons jump to the next two sections.</li></ul></div>
+    </section>
+
+    <!-- 3 WEBINAR -->
+    <section class="view" data-flow="webinar" data-title="Free webinar: what happens when someone registers" data-sub="Click through the supporter's journey on the left. On the right, watch GHL create the contact, tag it and run the follow-up automatically."></section>
+
+    <!-- 4 PAID EVENT -->
+    <section class="view" data-flow="event" data-title="Paid in-person event: CommUNITY Breakfast" data-sub="Ticket checkout, receipt, reminders and a post-event thank-you, all from one workflow. Payment is shown as a placeholder; GHL connects to Stripe or another processor."></section>
+
+    <!-- 5 EMAIL -->
+    <section class="view" data-title="Email broadcasts &amp; audience streams" data-sub="Mailchimp's job moves into GHL. Newsletters go to smart lists, and each audience gets its own automated welcome series.">
+      <div class="split">
+        <div class="card pad">
+          <div class="lbl">Audience streams <span class="pill">click one</span></div>
+          <div class="aud" id="aud"></div>
+          <div class="lbl" style="margin-top:16px" id="seqLbl">Sequence</div>
+          <div class="seq" id="seq"></div>
+        </div>
+        <div>
+          <div class="email" id="broadcast">
+            <div class="meta"><span><b>Broadcast:</b> Monthly Update (sample)</span><span>To: smart list "All subscribers, not unsubscribed" · 4,850 contacts (sample)</span></div>
+            <div class="eh"><div style="font-size:12px;opacity:.75">CALL TO FREEDOM · MONTHLY UPDATE</div><h3 style="margin-top:6px;font-size:20px">Hope in action this season</h3></div>
+            <div class="eb">
+              <p>Dear {{contact.first_name}},</p>
+              <p>Because of you, survivors in our continuum of care had a safe place to stay this month. Here's what's coming up:</p>
+              <p>• <b>Parents' webinar</b>: keeping kids safe online<br>• <b>CommUNITY Breakfast</b>: tables are filling up<br>• <b>Volunteer orientation</b>: new dates open</p>
+              <a class="btn gold">Give monthly</a>
+            </div>
+            <div class="ef">Sent from GHL · unsubscribe link and address added automatically</div>
+          </div>
+          <div class="kpi" style="margin-top:14px">
+            <div><b>4,850</b><span>Delivered</span></div><div><b>46%</b><span>Opened</span></div><div><b>7.8%</b><span>Clicked</span></div><div><b>12</b><span>Gave from email</span></div>
+          </div>
+          <p class="disclaimer">Figures are illustrative, to show the reporting view.</p>
+        </div>
+      </div>
+      <div class="notes"><b>Presenter notes</b><ul><li>Mailchimp → GHL is a one-time import of contacts and tags. Templates are rebuilt in GHL's email builder.</li><li>Confirm the real audience list with Erik's Orbit notes before the preview.</li><li>Then show the GHL email builder, smart lists and campaign stats in the WLIQ account.</li></ul></div>
+    </section>
+
+    <!-- 6 NEON -->
+    <section class="view" data-title="Keeping Neon and GHL in step" data-sub="Neon stays the record for donations. GHL handles engagement. A sync keeps the contacts and key facts aligned, so each system knows what the other knows.">
+      <div class="split">
+        <div class="card pad">
+          <div class="lbl">Data flow (proposed)</div>
+          <svg class="diagram" viewBox="0 0 520 300" role="img" aria-label="Data flowing between GHL and Neon">
+            <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16263d"/></marker></defs>
+            <rect x="10" y="20" width="170" height="260" rx="14" fill="#e8efff" stroke="#2f6bff"/>
+            <text x="95" y="48" text-anchor="middle" font-weight="700" font-size="14" fill="#16263d">GoHighLevel</text>
+            <g font-size="11.5" fill="#16263d"><text x="26" y="80">• Website signups</text><text x="26" y="104">• Webinar registrants</text><text x="26" y="128">• Event tickets</text><text x="26" y="152">• Volunteer forms</text><text x="26" y="176">• Email / SMS activity</text><text x="26" y="200">• Tags &amp; audiences</text></g>
+            <rect x="340" y="20" width="170" height="260" rx="14" fill="#efeafc" stroke="#5b4aa8"/>
+            <text x="425" y="48" text-anchor="middle" font-weight="700" font-size="14" fill="#16263d">Neon CRM</text>
+            <g font-size="11.5" fill="#16263d"><text x="356" y="80">• Donor records</text><text x="356" y="104">• Gifts &amp; pledges</text><text x="356" y="128">• Donor level / type</text><text x="356" y="152">• Last gift date</text><text x="356" y="176">• Household</text></g>
+            <line x1="186" y1="100" x2="334" y2="100" stroke="#16263d" stroke-width="2" marker-end="url(#a2)"/>
+            <text x="260" y="90" text-anchor="middle" font-size="11" fill="#16263d">new &amp; updated contacts</text>
+            <line x1="186" y1="140" x2="334" y2="140" stroke="#16263d" stroke-width="2" marker-end="url(#a2)"/>
+            <text x="260" y="130" text-anchor="middle" font-size="11" fill="#16263d">event attendance</text>
+            <line x1="334" y1="190" x2="186" y2="190" stroke="#1f8a8a" stroke-width="2" marker-end="url(#a2)"/>
+            <text x="260" y="180" text-anchor="middle" font-size="11" fill="#1f8a8a">donor status &amp; last gift</text>
+            <line x1="334" y1="230" x2="186" y2="230" stroke="#1f8a8a" stroke-width="2" marker-end="url(#a2)"/>
+            <text x="260" y="220" text-anchor="middle" font-size="11" fill="#1f8a8a">donor-only segments</text>
+            <text x="260" y="270" text-anchor="middle" font-size="11" fill="#5d6878">matched on email address</text>
+          </svg>
+        </div>
+        <div class="card pad">
+          <div class="lbl">What it lets them do</div>
+          <div class="seq">
+            <div><b class="day">Thank</b><span>A Neon gift tags the contact in GHL and starts a thank-you email from the director.</span></div>
+            <div><b class="day">Lapsed</b><span>No gift in 12 months? Move them to a gentle re-engagement stream.</span></div>
+            <div><b class="day">Upgrade</b><span>Breakfast attendees who aren't donors yet get a "join monthly giving" follow-up.</span></div>
+            <div><b class="day">Exclude</b><span>Leave this month's donors out of the next appeal.</span></div>
+          </div>
+          <div class="lbl" style="margin-top:16px">Sync options (decided at discovery)</div>
+          <div class="tablewrap"><table>
+            <tr><th>Option</th><th>How</th><th>Fits when</th></tr>
+            <tr><td><b>Near real-time</b></td><td>API + webhooks / automation tool</td><td>Instant thank-yous matter</td></tr>
+            <tr><td><b>Nightly batch</b></td><td>Scheduled export → import</td><td>Daily freshness is enough</td></tr>
+            <tr><td><b>One-time import</b></td><td>Mailchimp list → GHL</td><td>Migration at launch</td></tr>
+          </table></div>
+        </div>
+      </div>
+      <div class="notes"><b>Presenter notes</b><ul><li>There's no native Neon ↔ GHL connector. It's built on Neon's API, and the approach is confirmed during discovery.</li><li>Erik's view: real-time is probably not needed, so a nightly sync may be enough.</li><li>Optional future idea: GHL could later replace Neon too. That's out of scope for now.</li></ul></div>
+    </section>
+
+    <!-- 7 STAFF TOOLS -->
+    <section class="view" data-title="What staff get beyond Mailchimp" data-sub="One inbox for email, SMS and web chat, a pipeline for sponsors and partners, and a dashboard for events and engagement.">
+      <div class="card pad">
+        <div class="lbl">Conversations: one inbox for every channel</div>
+        <div class="inbox">
+          <div class="list" id="inboxList"></div>
+          <div class="thread" id="thread"></div>
+        </div>
+      </div>
+      <div class="card pad" style="margin-top:18px">
+        <div class="lbl">Pipeline: breakfast sponsors &amp; table hosts <span class="pill">click a card to move it forward</span></div>
+        <div class="kanban" id="kanban"></div>
+      </div>
+      <div class="grid3" style="margin-top:18px">
+        <div class="card pad"><span class="pill ghl">SMS &amp; texting</span><p style="margin:8px 0 0">Event reminders, volunteer shift texts and two-way replies. Opt-in and STOP handling are built in.</p></div>
+        <div class="card pad"><span class="pill ghl">Reporting</span><p style="margin:8px 0 0">Registrations by event, email performance, form conversions and source tracking.</p></div>
+        <div class="card pad"><span class="pill ghl">Mobile app</span><p style="margin:8px 0 0">Staff reply to messages and check registrations from their phones.</p></div>
+      </div>
+      <div class="notes"><b>Presenter notes</b><ul><li>Show the real Conversations, Opportunities and Dashboard screens in the WLIQ account.</li><li>SMS needs number registration (A2P 10DLC in the US). Mention it as a setup step.</li></ul></div>
+    </section>
+
+    <!-- 8 PRICING -->
+    <section class="view" data-title="What it costs &amp; next steps" data-sub="One GHL account for Call to Freedom covers the site, CRM, email, SMS, forms, events and automations. Sending volume is billed on usage.">
+      <div class="split">
+        <div class="card pad">
+          <div class="lbl">Included in the monthly plan</div>
+          <div class="tablewrap"><table>
+            <tr><th>Area</th><th>Included</th></tr>
+            <tr><td>Website &amp; blog</td><td>Site builder, hosting, blog, forms, SSL</td></tr>
+            <tr><td>CRM</td><td>Unlimited contacts, tags, smart lists, pipelines</td></tr>
+            <tr><td>Automation</td><td>Workflows for events, webinars, onboarding, follow-up</td></tr>
+            <tr><td>Events</td><td>Registration forms, ticket checkout, reminders</td></tr>
+            <tr><td>Communication</td><td>Email builder, broadcasts, two-way inbox, mobile app</td></tr>
+          </table></div>
+        </div>
+        <div class="card pad">
+          <div class="lbl">Plan &amp; usage</div>
+          <div class="seq">
+            <div><b class="day">Plan</b><span><b>$99 / month</b> per account (as proposed)</span></div>
+            <div><b class="day">Usage</b><span>Email sends, SMS, phone minutes and payment processing are billed as used, at a small per-message rate.</span></div>
+            <div><b class="day">Nonprofit</b><span>Nonprofit pricing: <i>to be confirmed</i></span></div>
+          </div>
+          <div class="lbl" style="margin-top:16px">Next steps</div>
+          <div class="seq">
+            <div><b class="day">1</b><span>Choose an option (WordPress or GHL)</span></div>
+            <div><b class="day">2</b><span>Discovery: Neon API, audiences, events calendar</span></div>
+            <div><b class="day">3</b><span>Build the site, migrate Mailchimp, set up events</span></div>
+            <div><b class="day">4</b><span>Launch and train staff</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="notes"><b>Presenter notes</b><ul><li><b>Confirm before the 14 Dec preview:</b> whether a nonprofit discount exists, and the current LC Email / SMS / phone rates. Fill these in, or say "we'll confirm".</li><li>One account for their own organisation only, so the $99 plan covers all features shown.</li></ul></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const views=$$('section.view');
+const navNames=[["Overview","4 tools → 2"],["Website","Edit & blog"],["Free webinar","Register → follow-up"],["Paid event","Tickets → thank-you"],["Email","Broadcasts & streams"],["Neon sync","Data flow"],["Staff tools","Inbox, pipeline"],["Pricing","& next steps"]];
+let cur=0;
+$('#nav').innerHTML=navNames.map((n,i)=>`<button data-i="${i}"><span class="n">${i+1}</span><span class="t">${n[0]}<small>${n[1]}</small></span></button>`).join('');
+function go(i){
+  cur=Math.max(0,Math.min(views.length-1,i));
+  views.forEach((v,j)=>v.classList.toggle('on',j===cur));
+  $$('#nav button').forEach((b,j)=>b.classList.toggle('on',j===cur));
+  $('#title').innerHTML=views[cur].dataset.title; $('#sub').textContent=views[cur].dataset.sub;
+  $('#prev').disabled=cur===0; $('#next').disabled=cur===views.length-1;
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+  window.scrollTo({top:0});
+}
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+$$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+$('#notesToggle').onchange=e=>document.body.classList.toggle('show-notes',e.target.checked);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* website edit mode */
+$('#editToggle').onclick=()=>{
+  const on=$('#siteWrap').classList.toggle('edit-on');
+  $$('#siteWrap [data-edit]').forEach(el=>el.contentEditable=on);
+  $('#editToggle').textContent=on?'✓ Done editing':'✎ Staff edit mode';
+};
+$('#publish').onclick=()=>toast('Published. Changes are live on the website.');
+$('#addPost').onclick=()=>{
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card"><h3>New blog post</h3><div class="field"><label>Title</label><input id="pt" value="Volunteer spotlight: a year of walking alongside survivors"></div><div class="field"><label>Category</label><select id="pc"><option>Our work</option><option>Awareness</option><option>Prevention</option><option>Events</option></select></div><div class="field"><label>Body</label><textarea>Write the story here. Add images, video and a donate button from the toolbar.</textarea></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="pcancel">Cancel</button><button class="btn" id="psched">Schedule</button><button class="btn pri" id="ppub">Publish</button></div></div>`;
+  document.body.appendChild(m);
+  const close=()=>m.remove();
+  m.querySelector('#pcancel').onclick=close;
+  m.querySelector('#psched').onclick=()=>{close();toast('Post scheduled for next Tuesday at 9:00 AM')};
+  m.querySelector('#ppub').onclick=()=>{
+    const t=m.querySelector('#pt').value||'Untitled post',c=m.querySelector('#pc').value;
+    const p=document.createElement('div');p.className='post';p.innerHTML=`<div class="ph"></div><div><b>${esc(t)}</b><br><small>${esc(c)} · just now</small> <span class="pill ok">new</span></div>`;
+    $('#posts').prepend(p);close();toast('Blog post published');
+  };
+};
+
+/* flow engine */
+const person={first:'Jordan',last:'Sample',email:'jordan.sample@example.com',phone:'(555) 010-0199'};
+const flows={
+ webinar:{
+  wfName:'Webinar: Parents online-safety series',
+  nodes:[['trig','⚡','Trigger: form "Webinar registration" submitted'],['','🏷','Add tag: webinar-parents-2027 · audience: parents'],['','✉','Send email: confirmation + calendar link'],['','⏱','Wait until 24 hours before'],['','✉','Email reminder'],['','⏱','Wait until 1 hour before'],['','💬','SMS: "We start in 1 hour" + join link'],['','❓','If/else: attended?'],['','✉','Send replay + parent guide → add to Parents stream']],
+  steps:[
+   {name:'Register',node:0,render:()=>`<div class="landing"><div class="lh"><span class="pill gold">FREE · ONLINE</span><h3 style="margin-top:8px">Keeping kids safe online</h3><div style="opacity:.8;font-size:13px">A 45-minute webinar for parents and caregivers · Sample date: Tue, 7:00 PM CT</div></div><form class="lb" id="wform"><div class="grid2" style="gap:10px"><div class="field"><label>First name</label><input name="f" value="${person.first}"></div><div class="field"><label>Last name</label><input name="l" value="${person.last}"></div></div><div class="field"><label>Email</label><input name="e" value="${person.email}"></div><div class="field"><label>Mobile (for reminders)</label><input name="p" value="${person.phone}"></div><div class="field"><label>I am a…</label><select><option>Parent / caregiver</option><option>Educator</option><option>Youth leader</option></select></div><label class="check"><input type="checkbox" checked> I agree to receive event texts. Reply STOP to opt out.</label><button class="btn pri" type="submit">Save my seat</button></form></div>`,
+    after:el=>{el.querySelector('#wform').onsubmit=e=>{e.preventDefault();const f=e.target;person.first=f.f.value||'Jordan';person.last=f.l.value||'Sample';person.email=f.e.value;person.phone=f.p.value;F.next()}},
+    log:null},
+   {name:'Thank-you page',node:1,render:()=>`<div class="landing"><div class="success"><div class="big">✓</div><h3>You're registered, ${esc(person.first)}!</h3><p class="muted">Check your inbox for the link. Add it to your calendar so you don't miss it.</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn">📅 Google</button><button class="btn">📅 Outlook</button><button class="btn">📅 Apple</button></div><p class="muted" style="font-size:12px;margin-top:16px">Want to go further? <a href="#">Download the Parent's Guide</a></p></div></div>`,
+    log:['now','Form submitted: Webinar registration'],tags:['webinar-parents-2027','audience: parents'],created:true},
+   {name:'Confirmation email',node:2,render:()=>emailCard('Your seat is saved: Keeping kids safe online','You\'re in!',`<p>Hi ${esc(person.first)},</p><p>Thanks for registering for <b>Keeping kids safe online</b>.</p><p><b>When:</b> Tuesday, 7:00 PM CT<br><b>Where:</b> online. Your join link is below.</p><a class="btn pri">Join the webinar</a><p class="muted" style="font-size:12px">We'll send a reminder the day before and a text an hour before.</p>`),
+    log:['+1 min','Email sent: Webinar confirmation']},
+   {name:'Reminder (24 h)',node:4,render:()=>emailCard('Tomorrow: Keeping kids safe online','See you tomorrow',`<p>Hi ${esc(person.first)}, a quick reminder that we go live <b>tomorrow at 7:00 PM CT</b>.</p><p>Bring your questions. We'll leave time at the end.</p><a class="btn pri">Join the webinar</a>`),
+    log:['−24 h','Email sent: 24-hour reminder · opened']},
+   {name:'SMS (1 h)',node:6,render:()=>phone([`Hi ${esc(person.first)}, "Keeping kids safe online" starts in 1 hour (7 PM CT). Join here: link.example/live`,'Reply STOP to opt out.'],[`Thanks! See you there 👍`]),
+    log:['−1 h','SMS sent: 1-hour reminder · reply received']},
+   {name:'Replay + guide',node:8,render:()=>emailCard('Replay + your free Parent\'s Guide','Thank you for joining',`<p>Hi ${esc(person.first)},</p><p>Thank you for spending the evening with us. Here's the replay and the Parent's Guide we mentioned.</p><a class="btn pri">Watch the replay</a> <a class="btn">Download the guide</a><p style="margin-top:12px">If this was helpful, consider <a href="#">supporting our prevention work</a>.</p>`),
+    log:['+1 day','Attended ✓ · replay sent · added to Parents stream'],tags:['attended','stream: parents']}
+  ]},
+ event:{
+  wfName:'Event: CommUNITY Breakfast',
+  nodes:[['trig','⚡','Trigger: order form "Breakfast tickets" paid'],['','🏷','Add tag: breakfast-2027 · ticket type'],['','💲','Create opportunity in "Breakfast" pipeline'],['','✉','Send receipt + e-ticket (QR)'],['','❓','If table host → notify staff + send guest-list form'],['','⏱','Wait until 2 days before'],['','💬','SMS: parking, doors open 6:45 AM'],['','⏱','Wait 1 day after event'],['','✉','Thank-you + impact story + monthly giving ask']],
+  steps:[
+   {name:'Choose tickets',node:0,render:()=>`<div class="landing"><div class="lh"><span class="pill gold">IN PERSON</span><h3 style="margin-top:8px">CommUNITY Breakfast</h3><div style="opacity:.8;font-size:13px">Sample date &amp; venue · doors open 6:45 AM · program 7:30–8:30 AM</div></div><div class="lb"><div class="ticket"><div><b>Individual seat</b><div class="muted" style="font-size:12px">Breakfast + program</div></div><div class="qty"><button data-q="ind" data-d="-1">−</button><b id="q-ind">${tix.ind}</b><button data-q="ind" data-d="1">+</button></div><b>$${PRICE.ind}</b></div><div class="ticket"><div><b>Table host (10 seats)</b><div class="muted" style="font-size:12px">Invite your guests and get recognition</div></div><div class="qty"><button data-q="tab" data-d="-1">−</button><b id="q-tab">${tix.tab}</b><button data-q="tab" data-d="1">+</button></div><b>$${PRICE.tab}</b></div><div class="ticket"><div><b>Add a gift</b><div class="muted" style="font-size:12px">Optional donation with your order</div></div><select id="gift"><option value="0">None</option><option value="25">$25</option><option value="50">$50</option><option value="100">$100</option></select></div><div class="total"><span>Total</span><span id="tot"></span></div><button class="btn pri" id="toCheckout">Continue to checkout</button><p class="disclaimer" style="margin:0">Prices are placeholders for the demo.</p></div></div>`,
+    after:el=>{const upd=()=>{el.querySelector('#q-ind').textContent=tix.ind;el.querySelector('#q-tab').textContent=tix.tab;tix.gift=+el.querySelector('#gift').value;el.querySelector('#tot').textContent='$'+total()};
+      el.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{tix[b.dataset.q]=Math.max(0,tix[b.dataset.q]+ +b.dataset.d);upd()});el.querySelector('#gift').value=tix.gift;el.querySelector('#gift').onchange=upd;upd();el.querySelector('#toCheckout').onclick=()=>{if(total()===0){toast('Pick at least one ticket');return}F.next()}},
+    log:null},
+   {name:'Checkout',node:0,render:()=>`<div class="landing"><div class="lb"><h3>Checkout</h3><div class="grid2" style="gap:10px"><div class="field"><label>First name</label><input value="${esc(person.first)}"></div><div class="field"><label>Last name</label><input value="${esc(person.last)}"></div></div><div class="field"><label>Email</label><input value="${esc(person.email)}"></div><div class="field"><label>Mobile</label><input value="${esc(person.phone)}"></div><div class="field"><label>Payment</label><div class="cardfield">🔒 Payment processor's secure card field appears here (Stripe or similar). Demo only: no card is entered or charged.</div></div><div class="total"><span>${summary()}</span><span>$${total()}</span></div><button class="btn pri" id="pay">Complete order (demo)</button></div></div>`,
+    after:el=>{el.querySelector('#pay').onclick=()=>F.next()},log:null},
+   {name:'Confirmation',node:2,render:()=>`<div class="landing"><div class="success"><div class="big">✓</div><h3>See you at breakfast, ${esc(person.first)}!</h3><p class="muted">${summary()} · $${total()}</p><p class="muted">Your receipt and e-ticket are on their way.</p>${tix.tab?'<p><span class="pill gold">Table host</span> We\'ll email a form for your guest list.</p>':''}</div></div>`,
+    log:['now','Order paid: '+'tickets'],tags:['breakfast-2027'],created:true,opp:true},
+   {name:'Receipt + ticket',node:3,render:()=>emailCard('Your CommUNITY Breakfast tickets','You\'re coming to breakfast!',`<p>Hi ${esc(person.first)},</p><table><tr><td>${summary()}</td><td style="text-align:right">$${total()}</td></tr></table><div style="display:flex;gap:14px;align-items:center;margin:14px 0"><div style="width:84px;height:84px;background:repeating-conic-gradient(#16263d 0 25%,#fff 0 50%) 0 0/14px 14px;border:6px solid #fff;outline:1px solid #ddd"></div><div class="muted" style="font-size:12px">Show this QR code at check-in.<br>Ticket #CTF-0427 (sample)</div></div><p class="muted" style="font-size:12px">Tax receipt details can be included here once Neon sync is set up.</p>`),
+    log:['+1 min','Email sent: receipt + e-ticket'],tags:()=>tix.tab?['table-host']:[]},
+   {name:'SMS reminder',node:6,render:()=>phone([`Hi ${esc(person.first)}! CommUNITY Breakfast is in 2 days. Doors open 6:45 AM, program at 7:30. Free parking in the north lot. Ticket: link.example/t`,'Reply STOP to opt out.'],[]),
+    log:['−2 days','SMS sent: event reminder']},
+   {name:'Thank-you',node:8,render:()=>emailCard('Thank you for coming to breakfast','Because you came…',`<p>Hi ${esc(person.first)},</p><p>Thank you for joining us at the CommUNITY Breakfast. Together, this community made it possible for survivors to find safety and a path forward this year.</p><p>Would you keep that going all year?</p><a class="btn gold">Become a monthly partner</a><p class="muted" style="font-size:12px;margin-top:12px">Photos from the morning are on our website.</p>`),
+    log:['+1 day','Checked in ✓ · thank-you email sent'],tags:['attended','stream: donors-prospect']}
+  ]}
+};
+const PRICE={ind:50,tab:500};const tix={ind:2,tab:0,gift:0};
+const total=()=>tix.ind*PRICE.ind+tix.tab*PRICE.tab+tix.gift;
+const summary=()=>[tix.ind?`${tix.ind} × individual seat`:'',tix.tab?`${tix.tab} × table host`:'',tix.gift?`$${tix.gift} gift`:''].filter(Boolean).join(' + ');
+function emailCard(subj,head,body){return `<div class="email"><div class="meta"><span><b>From:</b> Call to Freedom</span><span><b>To:</b> ${esc(person.email)}</span><span><b>Subject:</b> ${esc(subj)}</span></div><div class="eh"><div style="font-size:12px;opacity:.75">CALL TO FREEDOM</div><h3 style="margin-top:6px;font-size:19px">${head}</h3></div><div class="eb">${body}</div><div class="ef">Sent automatically by GHL workflow · unsubscribe link included</div></div>`}
+function phone(inMsgs,replies){return `<div class="phone"><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="sms-head">Call to Freedom<br><small>Text message</small></div><div class="sms-body">${inMsgs.map(m=>`<div class="bubble">${m}</div>`).join('')}${replies.map(m=>`<div class="bubble" style="align-self:flex-end;background:#2f6bff;color:#fff;border-radius:16px 16px 4px 16px">${m}</div>`).join('')}</div></div>`}
+
+let F=null;
+function mountFlow(sec,key){
+  const fl=flows[key];let i=0;const log=[],tags=[];let created=false,opp=false;
+  sec.innerHTML=`<div class="stepper"></div><div class="split"><div><div class="lbl">Supporter sees <span class="pill">step <b class="sn"></b></span></div><div class="stage"></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn sback">← Previous step</button><button class="btn pri snext">Next step →</button></div></div><div class="ghl-panel"><div class="ghl-top"><span><b>GHL</b> · Automation</span><span>${fl.wfName}</span></div><div class="ghl-body"><div><div class="lbl">Workflow <span class="pill ghl">Published</span></div><div class="wf">${fl.nodes.map((n,j)=>`${j?'<div class="link"></div>':''}<div class="node ${n[0]}" data-n="${j}"><i>${n[1]}</i>${n[2]}</div>`).join('')}</div></div><div class="contact"></div></div></div></div><div class="notes"><b>Presenter notes</b><ul>${key==='webinar'?'<li>Type a name into the form and submit. It carries through every email and text.</li><li>Point at the right panel: no one on staff did anything. The workflow did it.</li><li>Then open the real form, workflow and contact record in the WLIQ account.</li>':'<li>Change the ticket count and add a gift. The total, receipt and confirmation all update.</li><li>Payments: GHL connects to Stripe and similar processors. Not set up for the demo.</li><li>Table hosts branch to a staff alert and a guest-list form. That replaces the RegFox add-ons.</li><li>The order also creates a card in the sponsor pipeline (see Staff tools).</li>'}</ul></div>`;
+  const stage=sec.querySelector('.stage');
+  function rebuildState(){
+    log.length=0;tags.length=0;created=false;opp=false;
+    fl.steps.slice(0,i+1).forEach(s=>{if(s.log)log.push(s.log);const t=typeof s.tags==='function'?s.tags():s.tags;if(t)tags.push(...t);if(s.created)created=true;if(s.opp)opp=true});
+  }
+  function render(){
+    const s=fl.steps[i];rebuildState();
+    sec.querySelector('.stepper').innerHTML=fl.steps.map((x,j)=>`<button class="${j<i?'done':j===i?'cur':''}" data-j="${j}">${j+1}. ${x.name}</button>`).join('');
+    sec.querySelectorAll('.stepper button').forEach(b=>b.onclick=()=>{i=+b.dataset.j;render()});
+    sec.querySelector('.sn').textContent=`${i+1} of ${fl.steps.length}`;
+    stage.innerHTML=s.render();if(s.after)s.after(stage);
+    sec.querySelectorAll('.node').forEach(n=>{const k=+n.dataset.n;n.classList.toggle('act',created&&k===s.node);n.classList.toggle('past',created&&k<s.node)});
+    const lastNewTags=(()=>{const t=typeof s.tags==='function'?s.tags():s.tags;return t||[]})();
+    sec.querySelector('.contact').innerHTML=created?`<div class="lbl">Contact record <span class="pill ok">${i===fl.steps.findIndex(x=>x.created)?'created just now':'updated'}</span></div><div class="hd"><div class="av">${esc(person.first[0]||'J')}${esc(person.last[0]||'S')}</div><div><b>${esc(person.first)} ${esc(person.last)}</b><div class="muted" style="font-size:12px">${esc(person.email)} · ${esc(person.phone)}</div></div></div><div class="tags">${tags.map(t=>`<span class="tag ${lastNewTags.includes(t)?'new':''}">${esc(t)}</span>`).join('')}${opp?'<span class="tag" style="background:var(--gold-l)">opportunity: $'+total()+'</span>':''}</div><div class="lbl" style="margin-top:10px">Activity</div><ul class="tl">${log.slice().reverse().map(l=>`<li><span>${l[0]}</span>${esc(l[1])}</li>`).join('')}</ul>`:`<div class="lbl">Contact record</div><p class="muted" style="margin:0">Waiting for the form. Submit it on the left and GHL creates the contact (or updates an existing one, matched by email).</p>`;
+    sec.querySelector('.sback').disabled=i===0;sec.querySelector('.snext').disabled=i===fl.steps.length-1;
+    sec.querySelector('.snext').style.visibility=fl.steps[i].after?'hidden':'visible';
+  }
+  sec.querySelector('.sback').onclick=()=>{i=Math.max(0,i-1);render()};
+  sec.querySelector('.snext').onclick=()=>{i=Math.min(fl.steps.length-1,i+1);render()};
+  return {next(){i=Math.min(fl.steps.length-1,i+1);render()},render};
+}
+const flowApis={};
+$$('section[data-flow]').forEach(sec=>{const k=sec.dataset.flow;const api=mountFlow(sec,k);flowApis[k]=api;});
+// route F to the visible flow
+const origGo=go;
+go=function(i){origGo(i);const v=views[cur];if(v.dataset.flow){F=flowApis[v.dataset.flow];F.render()}};
+
+/* email audiences */
+const auds=[
+ {n:'Donors',c:'1,240',seq:[['Day 0','Thank-you from the director (triggered by a Neon gift)'],['Day 7','Where your gift goes: a survivor\'s path through the continuum of care'],['Day 30','Impact update + invite to the CommUNITY Breakfast'],['Day 90','Monthly giving invitation']]},
+ {n:'Volunteers',c:'310',seq:[['Day 0','Welcome + orientation dates (SMS reminder too)'],['Day 2','Background check + training steps'],['Day 14','Upcoming shifts and how to sign up'],['Monthly','Volunteer news + appreciation']]},
+ {n:'Parents & educators',c:'2,180',seq:[['Day 0','Parent\'s Guide download'],['Day 3','Talking to teens about online safety'],['Day 10','Signs of technology-facilitated abuse'],['Day 21','Invite: next webinar or school training']]},
+ {n:'Businesses & training partners',c:'420',seq:[['Day 0','Thanks for your training request: scheduling link'],['Day 1','Staff reminder to follow up (internal task)'],['After training','Resources + feedback survey'],['Day 60','Corporate partner / breakfast table invitation']]},
+ {n:'Prayer partners',c:'700',seq:[['Day 0','Welcome to the prayer team'],['Monthly','Prayer focus email'],['Seasonal','Invite to events'],['Yearly','Thank-you note']]}
+];
+let audI=0;
+function renderAud(){
+  $('#aud').innerHTML=auds.map((a,i)=>`<button class="${i===audI?'on':''}" data-i="${i}"><span><b>${a.n}</b></span><span class="pill grey">${a.c} sample</span></button>`).join('');
+  $$('#aud button').forEach(b=>b.onclick=()=>{audI=+b.dataset.i;renderAud()});
+  $('#seqLbl').textContent=`Automated welcome series: ${auds[audI].n}`;
+  $('#seq').innerHTML=auds[audI].seq.map(s=>`<div><b class="day">${s[0]}</b><span>${s[1]}</span></div>`).join('');
+}
+renderAud();
+
+/* inbox */
+const convos=[
+ {n:'Jordan Sample',ch:'SMS',m:[['in','Is there parking at the breakfast venue?','8:02 AM'],['out','Yes! Free parking in the north lot. Doors open at 6:45.','8:05 AM'],['in','Perfect, thank you!','8:06 AM']]},
+ {n:'Taylor Example',ch:'Email',m:[['in','Our church youth group would love a training this spring. What dates do you have?','Yesterday'],['out','Thank you, Taylor! Here\'s our scheduling link, or reply with two dates that suit you.','Yesterday']]},
+ {n:'Casey Placeholder',ch:'Web chat',m:[['in','How can I volunteer on weekends?','Mon'],['out','We\'d love that! Our next orientation is Saturday. I\'ve texted you the sign-up link.','Mon']]},
+ {n:'Riley Demo',ch:'Facebook',m:[['in','Will the parent webinar be recorded?','Sun'],['out','Yes. Everyone who registers gets the replay by email.','Sun']]}
+];
+let cI=0;
+function renderInbox(){
+  $('#inboxList').innerHTML=convos.map((c,i)=>`<div class="${i===cI?'on':''}" data-i="${i}"><b>${c.n}</b><span class="ch">${c.ch}</span><br><span class="muted">${esc(c.m[c.m.length-1][1]).slice(0,42)}…</span></div>`).join('');
+  $$('#inboxList div').forEach(d=>d.onclick=()=>{cI=+d.dataset.i;renderInbox()});
+  $('#thread').innerHTML=convos[cI].m.map(x=>`<div class="msg ${x[0]}">${esc(x[1])}<small>${x[2]} · ${convos[cI].ch}</small></div>`).join('');
+}
+renderInbox();
+
+/* kanban */
+const stages=['Prospect','Contacted','Committed','Paid'];
+const opps=[{n:'Sample Bank',v:'$2,500 sponsor',s:0},{n:'Riverside Church',v:'Table host',s:1},{n:'Example Medical Group',v:'$5,000 sponsor',s:1},{n:'Demo Construction Co.',v:'Table host',s:2},{n:'Placeholder Foods',v:'$1,000 sponsor',s:3}];
+function renderKanban(){
+  $('#kanban').innerHTML=stages.map((st,si)=>`<div class="col"><h4>${st}<span>${opps.filter(o=>o.s===si).length}</span></h4>${opps.map((o,oi)=>o.s===si?`<div class="opp" data-o="${oi}"><b>${o.n}</b>${o.v}</div>`:'').join('')}</div>`).join('');
+  $$('#kanban .opp').forEach(d=>d.onclick=()=>{const o=opps[+d.dataset.o];if(o.s<3){o.s++;renderKanban();toast(`${o.n} moved to ${stages[o.s]}${o.s===3?'. Thank-you workflow started':''}`)}});
+}
+renderKanban();
+
+go(Math.max(0,(parseInt(location.hash.slice(1))||1)-1));
+</script>
+</body>
+</html>
